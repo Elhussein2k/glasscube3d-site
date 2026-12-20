@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#E9F1F8">
 <title>GlassCube 3D</title>
-<meta name="claude:search" content="A minimalist 3D spatial puzzle game: a large clear glass cube covered in flat painted arrows that snake off the faces when their path is clear. Drag to rotate the cube, tap arrows to clear every face, with hints, restart, level select, a calm day theme and a warm bedtime night theme. Similar to arrow-escape and CubeAway style cube puzzles.">
+<meta name="claude:search" content="A minimalist 3D spatial puzzle game: a large clear glass cube covered in flat painted arrows that snake off the faces when their path is clear. Drag to rotate the cube, tap arrows to clear every face, with hints, restart, level select, a calm day theme and a warm bedtime night theme. 1,000 levels from Easy to Legend, with arrows that wrap over the cube's edges from Level 101. Similar to arrow-escape and CubeAway style cube puzzles.">
 <style>
 :root{--bg1:#F4F8FC;--bg2:#DCE7F2;--ink:#141923;--muted:#5C6778;--pill:rgba(255,255,255,.66);--pb:rgba(20,25,35,.08);--accent:#1E90FF;--star:#E9A93A;--off:rgba(20,25,35,.16);--sh:0 6px 24px rgba(30,50,80,.10)}
 body.night{--bg1:#28211A;--bg2:#120F0C;--ink:#E8E2D5;--muted:#A89B86;--pill:rgba(255,236,205,.07);--pb:rgba(255,220,170,.11);--accent:#5AA9FF;--star:#E5B25E;--off:rgba(232,226,213,.18);--sh:0 6px 24px rgba(0,0,0,.35)}
@@ -34,7 +34,7 @@ body{height:100dvh;background:radial-gradient(120% 85% at 50% 42%,var(--bg1),var
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(10,14,22,.18);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:auto}
 body.night .ov{background:rgba(0,0,0,.4)}
 .ov.on{opacity:1;pointer-events:auto}
-.ov:not(.on) *{pointer-events:none !important}
+.ov:not(.on) *{pointer-events:none!important}
 .card{background:var(--bg1);border:1px solid var(--pb);border-radius:26px;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:26px 22px;width:min(88vw,360px);text-align:center;transform:translateY(12px) scale(.97);transition:transform .35s}
 .ov.on .card{transform:none}
 .card h2{margin:0 0 12px;font-size:24px;font-weight:700;letter-spacing:-.01em}
@@ -54,6 +54,7 @@ body.night .ov{background:rgba(0,0,0,.4)}
 #lvBtn{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 14px 0 16px;height:46px}
 #lvBtn .l1{display:flex;align-items:center;gap:4px;font-size:14px}
 #lvBtn svg{width:15px;height:15px}
+.bdg{display:flex;gap:4px}.wrapb{background:transparent!important;color:var(--ink)!important;border:1px solid var(--off);padding:1px 5px}
 .badge{font-size:9.5px;font-weight:750;letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:var(--bc,#2FA36B);color:#fff}
 .zoom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);display:flex;gap:6px;z-index:5}
 .zoom .pill{width:44px;height:40px;padding:0;justify-content:center;font-size:20px;font-weight:500;box-shadow:none}
@@ -62,6 +63,7 @@ body.night .ov{background:rgba(0,0,0,.4)}
 .tabs button small{display:block;font-weight:500;color:var(--muted);font-size:11px}
 .tabs button.on{background:var(--ink);color:var(--bg1)}
 .tabs button.on small{color:inherit;opacity:.7}
+.pg{padding-top:0}.pg:empty{display:none}.pg button{padding:7px 10px;font-weight:600}
 .jump{display:flex;gap:8px;margin:0 2px 10px}
 .jump input{flex:1;height:44px;border-radius:12px;border:1px solid var(--pb);background:var(--pill);color:var(--ink);font:16px inherit;font-family:inherit;padding:0 12px}
 .jump .pill{box-shadow:none}
@@ -72,7 +74,7 @@ body.night .ov{background:rgba(0,0,0,.4)}
 <canvas id="c"></canvas>
 
 <div class="bar top">
-  <button class="pill" id="lvBtn" aria-label="Level select"><span class="l1"><span id="lvLbl">Level 1</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span><span class="badge" id="badge">EASY</span></button>
+  <button class="pill" id="lvBtn" aria-label="Level select"><span class="l1"><span id="lvLbl">Level 1</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span><span class="bdg"><span class="badge" id="badge">EASY</span><span class="badge wrapb" id="wrapB" style="display:none">3D WRAP</span></span></button>
   <div class="pill mid" aria-live="polite"><div class="n"><span id="left">0</span> <small>left</small></div><div class="stars" id="hudStars"><i></i><i></i><i></i></div></div>
   <div class="grp">
     <button class="pill icon" id="thBtn" aria-label="Toggle bedtime mode"></button>
@@ -102,7 +104,8 @@ body.night .ov{background:rgba(0,0,0,.4)}
 <div class="ov" id="sel"><div class="card sel">
   <div class="selh"><span>Levels</span><button class="pill icon" id="selClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="tabs" id="tabs"></div>
-  <form class="jump" id="jump"><input id="jumpIn" type="number" inputmode="numeric" min="1" max="100" placeholder="Go to level 1–100" aria-label="Level number"><button class="pill pri" type="submit">Go</button></form>
+  <div class="tabs pg" id="pages"></div>
+  <form class="jump" id="jump"><input id="jumpIn" type="number" inputmode="numeric" min="1" max="1000" placeholder="Go to level 1–1000" aria-label="Level number"><button class="pill pri" type="submit">Go</button></form>
   <div class="lv" id="lvGrid"></div>
 </div></div>
 
@@ -118,15 +121,18 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 const DX=[1,0,-1,0], DY=[0,1,0,-1]; // 0 right(+u) 1 up(+v) 2 left 3 down
 function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=(r()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function dirOf(a,b,N){const dx=(b%N)-(a%N),dy=((b/N)|0)-((a/N)|0);return dx===1?0:dy===1?1:dx===-1?2:3}
-const LEVEL_COUNT=100;
-function levelSize(L){return L<=5?6:L<=15?8:L<=30?10:L<=55?12:L<=70?14:L<=85?15:16}
-function tierOf(L){return L<=5?0:L<=15?1:L<=30?2:L<=55?3:4}
+const LEVEL_COUNT=1000;
+function levelSize(L){return L<=5?6:L<=15?8:L<=30?10:L<=55?12:L<=70?14:L<=85?15:L<=100?16:L<=150?12:L<=200?13:L<=330?14:L<=415?15:16}
+function tierOf(L){return L<=5?0:L<=15?1:L<=30?2:L<=55?3:L<=100?4:L<=250?5:L<=500?6:7}
 const TIERS=[
   {name:'EASY',from:1,to:5,label:'6×6',free:.15,len:[2,5]},
   {name:'MEDIUM',from:6,to:15,label:'8×8',free:.14,len:[2,6]},
   {name:'HARD',from:16,to:30,label:'10×10',free:.12,len:[3,6]},
   {name:'VERY HARD',from:31,to:55,label:'12×12',free:.10,len:[3,7]},
-  {name:'SUPER HARD',from:56,to:100,label:'14–16',free:.085,len:[3,9]}];
+  {name:'SUPER HARD',from:56,to:100,label:'14–16',free:.085,len:[3,9]},
+  {name:'MASTER',from:101,to:250,label:'12–14 · 3D',free:.075,len:[5,12],faces:2,cross:.3},
+  {name:'GRANDMASTER',from:251,to:500,label:'14–16 · 3D',free:.065,len:[5,14],faces:3,cross:.6},
+  {name:'LEGEND',from:501,to:1000,label:'16×16 · 3D',free:.06,len:[6,16],faces:3,cross:.8}];
 // first occupied cell on the straight ray ahead of the arrowhead (own body counts), or -1
 function rayBlocked(N,grid,p){
   const h=p.cells[p.cells.length-1];let x=h%N,y=(h/N)|0;const d=p.dir;
@@ -263,9 +269,148 @@ function genFace(N,seed,tier){
   if(solveFace(N,best).stuck.length)throw new Error('unsolvable face');
   return best;
 }
+// ---------- v4: cube-surface generator (Levels 101+: cross-face wrapping arrows) ----------
+const FD=[
+  {n:[1,0,0],u:[0,0,-1],v:[0,1,0]},{n:[-1,0,0],u:[0,0,1],v:[0,1,0]},
+  {n:[0,1,0],u:[1,0,0],v:[0,0,-1]},{n:[0,-1,0],u:[1,0,0],v:[0,0,1]},
+  {n:[0,0,1],u:[1,0,0],v:[0,1,0]},{n:[0,0,-1],u:[-1,0,0],v:[0,1,0]}];
+const vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const vadd=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+const SURF={};
+// global cell g = face*N*N + y*N + x; adj[g*4+k] = neighbour in local direction k (wraps over cube edges)
+function surface(N){
+  if(SURF[N])return SURF[N];
+  const NN=N*N,T=6*NN,s=2/N,cen=new Float64Array(T*3),adj=new Int32Array(T*4),adjDir=new Int8Array(T*4);
+  const vecK=(f,k)=>{const d=FD[f],b=k&1?d.v:d.u,g=k<2?1:-1;return [b[0]*g,b[1]*g,b[2]*g]};
+  const P=g=>[cen[g*3],cen[g*3+1],cen[g*3+2]];
+  for(let f=0;f<6;f++)for(let c=0;c<NN;c++){const d=FD[f],x=-1+((c%N)+.5)*s,y=-1+(((c/N)|0)+.5)*s;
+    const p=vadd(vadd(d.n,d.u,x),d.v,y),g=f*NN+c;cen[g*3]=p[0];cen[g*3+1]=p[1];cen[g*3+2]=p[2]}
+  for(let g=0;g<T;g++){const f=(g/NN)|0,c=g%NN,x=c%N,y=(c/N)|0;
+    for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];
+      if(nx>=0&&ny>=0&&nx<N&&ny<N){adj[g*4+k]=f*NN+ny*N+nx;adjDir[g*4+k]=k;continue}
+      const D=vecK(f,k),n=FD[f].n,Q=vadd(vadd(P(g),D,s/2),n,-s/2);
+      const f2=FD.findIndex(d=>vdot(d.n,D)>.5),d2=FD[f2];
+      const cx=Math.round((vdot(Q,d2.u)+1)/s-.5),cy=Math.round((vdot(Q,d2.v)+1)/s-.5);
+      adj[g*4+k]=f2*NN+cy*N+cx;
+      adjDir[g*4+k]=[0,1,2,3].find(q=>vdot(vecK(f2,q),n)<-.5);
+    }}
+  return SURF[N]={N,NN,T,s,cen,adj,adjDir,vecK,P,occ:new Int32Array(T),wh:new Int32Array(T)};
+}
+const faceOf=(S,g)=>(g/S.NN)|0;
+function stepDir(S,a,b){for(let k=0;k<4;k++)if(S.adj[a*4+k]===b)return k;return -1}
+// a piece is valid only if its last two cells share a face (head face + exit direction defined there)
+function mkS(S,cells){
+  const n=cells.length;if(n<2)return null;const a=cells[n-2],b=cells[n-1],hf=faceOf(S,b);if(faceOf(S,a)!==hf)return null;
+  const k=stepDir(S,a,b),N=S.N,c=b%S.NN,ray=[];let x=c%N,y=(c/N)|0;
+  for(;;){x+=DX[k];y+=DY[k];if(x<0||y<0||x>=N||y>=N)break;ray.push(hf*S.NN+y*N+x)}
+  return {cells,dir:k,hf,ray};
+}
+const rayClear=(g,p)=>{for(const r of p.ray)if(g[r]!==-1)return false;return true};
+const rayFirst=(g,p)=>{for(const r of p.ray)if(g[r]!==-1)return r;return -1};
+// exact solver in O(cells + ray length): Kahn-style peeling with per-cell watcher lists
+function solveS(S,pieces){
+  const occ=S.occ;occ.fill(-1);pieces.forEach((p,i)=>{for(const c of p.cells)occ[c]=i});
+  const n=pieces.length,cnt=new Int32Array(n),head=S.wh;head.fill(-1);
+  let tot=0;for(const p of pieces)tot+=p.ray.length;
+  const nxt=new Int32Array(tot),who=new Int32Array(tot);let e=0;
+  const q=[];
+  for(let i=0;i<n;i++){for(const r of pieces[i].ray)if(occ[r]!==-1){cnt[i]++;who[e]=i;nxt[e]=head[r];head[r]=e;e++}if(!cnt[i])q.push(i)}
+  const done=new Uint8Array(n);let removed=0;
+  while(q.length){const i=q.pop();done[i]=1;removed++;for(const c of pieces[i].cells)for(let x=head[c];x!==-1;x=nxt[x]){const w=who[x];if(--cnt[w]===0)q.push(w)}}
+  const stuck=[];if(removed<n)for(let i=0;i<n;i++)if(!done[i])stuck.push(i);
+  return stuck;
+}
+function occOf(S,pieces,ids){const g=new Int32Array(S.T).fill(-1);for(const i of ids)for(const c of pieces[i].cells)g[c]=i;return g}
+function partitionS(S,region,rng,maxLen,maxFaces){
+  const R=new Set(region),out=[];
+  const nb=c=>{const r=[];for(let k=0;k<4;k++){const m=S.adj[c*4+k];if(R.has(m))r.push(m)}return r};
+  while(R.size){
+    const cs=shuffle([...R],rng).sort((a,b)=>nb(a).length-nb(b).length);
+    let cur=cs[0];const path=[cur],fs=new Set([faceOf(S,cur)]);R.delete(cur);
+    while(path.length<maxLen){let n=shuffle(nb(cur),rng).filter(m=>fs.has(faceOf(S,m))||fs.size<maxFaces);if(!n.length)break;
+      n.sort((a,b)=>nb(a).length-nb(b).length);cur=rng()<.8?n[0]:n[n.length-1];path.push(cur);fs.add(faceOf(S,cur));R.delete(cur)}
+    if(path.length<2)return null;out.push(path);if(out.length>3)return null;
+  }
+  return out;
+}
+function orientS(S,cells,g,rng){
+  const A=mkS(S,cells),B=mkS(S,cells.slice().reverse());
+  if(!A)return B;if(!B)return A;
+  const fa=rayClear(g,A),fb=rayClear(g,B);return fa&&!fb?B:fb&&!fa?A:(rng()<.5?A:B);
+}
+function genSurface(N,seed,tier){
+  const S=surface(N),rng=mulberry32(seed),T=TIERS[tier],[minL,maxL]=T.len,maxF=T.faces;
+  let best=null,bestScore=-1;
+  for(let at=0;at<2;at++){
+    const occ=new Int32Array(S.T).fill(-1);let paths=[];
+    for(const s of shuffle([...Array(S.T).keys()],rng)){
+      if(occ[s]!==-1)continue;
+      const target=pickLen(rng,minL,maxL),id=paths.length,path=[s],fs=new Set([faceOf(S,s)]);occ[s]=id;let d=-1,run=0;
+      while(path.length<target){
+        const cur=path[path.length-1],opts=[];
+        for(let k=0;k<4;k++){const m=S.adj[cur*4+k];if(occ[m]!==-1)continue;const f=faceOf(S,m);if(!fs.has(f)&&fs.size>=maxF)continue;opts.push(k)}
+        if(!opts.length)break;
+        const cr=opts.filter(o=>faceOf(S,S.adj[cur*4+o])!==faceOf(S,cur));
+        let k;if(cr.length&&rng()<T.cross)k=cr[(rng()*cr.length)|0];else if(d>=0&&opts.includes(d)&&run<3&&rng()<.42)k=d;else{const t=opts.filter(o=>o!==d),src=t.length?t:opts;k=src[(rng()*src.length)|0]}
+        run=k===d?run+1:0;const m=S.adj[cur*4+k];d=S.adjDir[cur*4+k];path.push(m);occ[m]=id;fs.add(faceOf(S,m));
+      }
+      if(path.length<2){occ[s]=-1;continue}
+      paths.push(path);
+    }
+    for(let pass=0;pass<2;pass++)for(let c=0;c<S.T;c++){if(occ[c]!==-1)continue;
+      for(const k of shuffle([0,1,2,3],rng)){const m=S.adj[c*4+k],j=occ[m];if(j<0)continue;const p=paths[j];if(p.length>=maxL)continue;
+        const fs=new Set(p.map(x=>faceOf(S,x)));if(!fs.has(faceOf(S,c))&&fs.size>=maxF)continue;
+        if(p[p.length-1]===m){p.push(c);occ[c]=j;break}if(p[0]===m){p.unshift(c);occ[c]=j;break}}}
+    let pieces=[];
+    for(const p of paths){let c=p;while(c.length>=2&&!mkS(S,c)&&!mkS(S,c.slice().reverse()))c=c.slice(0,-1);if(c.length>=2)pieces.push(orientS(S,c,occ,rng))}
+    // repair: flip → trim → drop, until the whole cube peels completely
+    for(let guard=0;guard<4000;guard++){
+      const stuck=solveS(S,pieces);if(!stuck.length)break;
+      shuffle(stuck,rng);const g=occOf(S,pieces,stuck);let fixed=false;
+      for(const i of stuck){const q=mkS(S,pieces[i].cells.slice().reverse());if(q&&rayClear(g,q)){pieces[i]=q;fixed=true;break}}
+      if(fixed)continue;
+      for(const i of stuck){const c=pieces[i].cells;if(c.length<3)continue;
+        for(const v of [c.slice(0,-1),c.slice().reverse().slice(0,-1)]){const dr=c.find(x=>!v.includes(x));g[dr]=-1;const q=mkS(S,v);
+          if(q&&rayClear(g,q)){pieces[i]=q;fixed=true;break}g[dr]=i}
+        if(fixed)break}
+      if(fixed)continue;
+      const cnt=new Map();for(const i of stuck){const b=rayFirst(g,pieces[i]);if(b>=0){const j=g[b];cnt.set(j,(cnt.get(j)||0)+1)}}
+      let del=stuck[0],bc=-1;for(const [j,c] of cnt)if(c>bc||(c===bc&&pieces[j].cells.length<pieces[del].cells.length)){bc=c;del=j}
+      pieces.splice(del,1);
+    }
+    const cov=pieces.reduce((s,p)=>s+p.cells.length,0)/S.T;
+    if(cov>bestScore){bestScore=cov;best=pieces}
+  }
+  // tension: free arrows reshaped (with a neighbour) to point inward, solver-verified each time
+  let pieces=best;const target=Math.max(6,Math.round(pieces.length*T.free));
+  const g=occOf(S,pieces,pieces.map((_,i)=>i)),isFree=p=>rayClear(g,p);
+  let free=pieces.filter(isFree).length;
+  for(const i of shuffle(pieces.map((_,i)=>i),rng)){if(free<=target)break;const old=pieces[i];if(!isFree(old))continue;
+    const q=mkS(S,old.cells.slice().reverse());if(!q||isFree(q))continue;pieces[i]=q;if(solveS(S,pieces).length)pieces[i]=old;else free--}
+  let budget=pieces.length*4;
+  while(free>target&&budget-->0){
+    const fr=[];pieces.forEach((p,i)=>{if(isFree(p))fr.push(i)});if(!fr.length)break;
+    const i=fr[(rng()*fr.length)|0],own=occOf(S,pieces,pieces.map((_,k)=>k)),nbs=new Set();
+    for(const c of pieces[i].cells)for(let k=0;k<4;k++){const j=own[S.adj[c*4+k]];if(j>=0&&j!==i)nbs.add(j)}
+    const nl=[...nbs];if(!nl.length)continue;const j=nl[(rng()*nl.length)|0];
+    const region=[...pieces[i].cells,...pieces[j].cells],before=1+(isFree(pieces[j])?1:0);
+    for(let tr=0;tr<10;tr++){const parts=partitionS(S,region,rng,maxL,maxF);if(!parts)continue;
+      const np=parts.map(c=>orientS(S,c,g,rng));if(np.some(x=>!x))continue;
+      const after=np.filter(isFree).length;if(after>=before)continue;
+      const cand=pieces.filter((_,k)=>k!==i&&k!==j).concat(np);if(solveS(S,cand).length)continue;
+      pieces=cand;free+=after-before;break}
+  }
+  if(solveS(S,pieces).length)throw new Error('unsolvable cube');
+  return pieces;
+}
+
+// unified level: pieces with global cells (face*N*N+cell), head face hf, local exit dir
 function genLevel(L){
-  const N=levelSize(L),t=tierOf(L);
-  return {N,tier:t,faces:[0,1,2,3,4,5].map(f=>genFace(N,((L*1000003)^(f*7919+0x9E3779B1))>>>0,t))};
+  const N=levelSize(L),t=tierOf(L),S=surface(N);
+  let pieces;
+  if(L<=100){pieces=[];for(let f=0;f<6;f++)for(const p of genFace(N,((L*1000003)^(f*7919+0x9E3779B1))>>>0,t))pieces.push(mkS(S,p.cells.map(c=>f*S.NN+c)))}
+  else pieces=genSurface(N,((L*2654435761)^0x5bd1e995)>>>0,t);
+  return {N,tier:t,pieces,wrap:L>100};
 }
 // ================= GEN-END =================
 
@@ -389,125 +534,121 @@ function applySound(){
 
 // ---------- game state ----------
 const BLUE='#1E90FF',BLUE2='#8CC6FF',GOLD='#F2B01E',RED='#EF4444',WHITE='#ffffff';
-const TIER_COL=['#2FA36B','#2E86DE','#E0861E','#D94A4A','#7A4BD1'];
-let G=null,now=0;
-function buildTrack(p,N){
-  const raw=p.cells.map(k=>[(k%N)+.5,((k/N)|0)+.5]);
-  const d0=dirOf(p.cells[0],p.cells[1],N),h=raw[raw.length-1];
-  const all=[[raw[0][0]-DX[d0]*3,raw[0][1]-DY[d0]*3],...raw,[h[0]+DX[p.dir]*(N+5),h[1]+DY[p.dir]*(N+5)]];
-  const pts=[all[0]];
-  for(let i=1;i<all.length-1;i++){const a=pts[pts.length-1],b=all[i],c=all[i+1];
-    const col=Math.sign(b[0]-a[0])===Math.sign(c[0]-b[0])&&Math.sign(b[1]-a[1])===Math.sign(c[1]-b[1]);if(!col)pts.push(b)}
-  pts.push(all[all.length-1]);
-  const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  const toEdge=[N-h[0],N-h[1],h[0],h[1]][p.dir],len=p.cells.length-1;
-  return {pts,cum,s0:3,len,exitP:len+toEdge+.95};
+const TIER_COL=['#2FA36B','#2E86DE','#E0861E','#D94A4A','#7A4BD1','#0F9488','#C2410C','#B08900'];
+let G=null,now=0,S=null;
+// 3D polyline track: cell centres, plus the exact edge-seam point wherever the path folds onto another face
+function buildTrack(p){
+  const c=p.cells,s=S.s,V=[],SF=[];
+  const f0=faceOf(S,c[0]),D0=S.vecK(f0,stepDir(S,c[0],c[1])),p0=S.P(c[0]);
+  V.push(vadd(p0,D0,-.6*s));SF.push(f0);V.push(p0);
+  for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1],fa=faceOf(S,a),fb=faceOf(S,b);
+    if(fa===fb){SF.push(fa);V.push(S.P(b))}
+    else{const D=S.vecK(fa,stepDir(S,a,b));SF.push(fa);V.push(vadd(S.P(a),D,s/2));SF.push(fb);V.push(S.P(b))}}
+  const Dh=S.vecK(p.hf,p.dir),h=c[c.length-1];SF.push(p.hf);V.push(vadd(S.P(h),Dh,(S.N+5)*s));
+  const cum=[0];for(let j=1;j<V.length;j++){const a=V[j-1],b=V[j];cum.push(cum[j-1]+Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/s)}
+  const N=S.N,hc=h%S.NN,hx=(hc%N)+.5,hy=((hc/N)|0)+.5,toEdge=[N-hx,N-hy,hx,hy][p.dir],len=c.length-1;
+  return {V,SF,cum,s0:.6,len,exitP:len+toEdge+.95,Dh,perp:[FD[p.hf].n[1]*Dh[2]-FD[p.hf].n[2]*Dh[1],FD[p.hf].n[2]*Dh[0]-FD[p.hf].n[0]*Dh[2],FD[p.hf].n[0]*Dh[1]-FD[p.hf].n[1]*Dh[0]]};
 }
 function startLevel(L,{keepView=false}={}){
   L=Math.max(1,Math.min(LEVEL_COUNT,L|0||1));
-  const lv=genLevel(L);
-  G={L,N:lv.N,tier:lv.tier,mistakes:0,hints:0,won:false,combo:0,lastMove:-9,total:0,left:0,
-    faces:lv.faces.map(ps=>{
-      const grid=new Int16Array(lv.N*lv.N).fill(-1);
-      const pieces=ps.map((p,i)=>{for(const c of p.cells)grid[c]=i;return {cells:p.cells,dir:p.dir,alive:true,anim:null,hint:null,track:buildTrack(p,lv.N)}});
-      return {pieces,grid,rings:[],left:pieces.length};
-    })};
-  G.total=G.left=G.faces.reduce((s,f)=>s+f.left,0);
+  const lv=genLevel(L);S=surface(lv.N);
+  const occ=new Int32Array(S.T).fill(-1),facePieces=[[],[],[],[],[],[]],faceCells=[0,0,0,0,0,0];
+  const pieces=lv.pieces.map((p,i)=>{const fs=new Set();for(const c of p.cells){occ[c]=i;const f=faceOf(S,c);fs.add(f);faceCells[f]++}
+    for(const f of fs)facePieces[f].push(i);
+    return {cells:p.cells,dir:p.dir,hf:p.hf,ray:p.ray,faces:[...fs],alive:true,anim:null,hint:null,track:null}});
+  G={L,N:lv.N,tier:lv.tier,wrap:lv.wrap,mistakes:0,hints:0,won:false,combo:0,lastMove:-9,pieces,occ,facePieces,faceCells,total:pieces.length,left:pieces.length};
+  pieces.forEach(p=>p.track=buildTrack(p));
   save.level=L;persist();
   if(!keepView){cube.quaternion.copy(INIT_Q);angVel=0;zoomT=1;panT.set(0,0)}
   rotAnim=null;intro=now;
-  faces.forEach((f,i)=>{f.stDirty=true;f.active=true;drawFace(i)});
+  faces.forEach((f,i)=>{f.stDirty=true;f.active=true;f.rings=[];drawFace(i)});
   hideOv('win');updateHUD();
 }
+const blockedBy=p=>{for(const r of p.ray)if(G.occ[r]!==-1)return r;return -1};
 
-// ---------- drawing (static layer cached per face; only moving arrows redraw) ----------
+// ---------- drawing (per-face canvas; static layer cached; cross-face pieces split exactly at the seams) ----------
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const eOut=t=>1-Math.pow(1-t,3);
-function subPath(tr,a,b){
-  const P=tr.pts,C=tr.cum,out=[];let dir=[1,0];
-  for(let i=0;i<P.length-1;i++){
-    const s0=C[i],s1=C[i+1];if(s1<a)continue;if(s0>b)break;
-    const L=s1-s0;if(L<=0)continue;
-    const dx=(P[i+1][0]-P[i][0])/L,dy=(P[i+1][1]-P[i][1])/L;
-    const sa=Math.max(a,s0),sb=Math.min(b,s1);
-    if(!out.length)out.push([P[i][0]+dx*(sa-s0),P[i][1]+dy*(sa-s0)]);
-    const q=[P[i][0]+dx*(sb-s0),P[i][1]+dy*(sb-s0)],l=out[out.length-1];
-    if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])>1e-4)out.push(q);
-    dir=[dx,dy];
-  }
-  return {pts:out,dir};
-}
 function geoOf(){const scale=TEX/(2+2*MARGIN);return {cell:2/G.N*scale,off:MARGIN*scale}}
-function drawSnake(ctx,N,p,geo){
-  const tr=p.track;let prog=0,col=WHITE,alpha=1,shake=0,ring=null;
-  const A=p.anim;
-  if(A){
-    const tt=now-A.t0;
-    if(A.type==='exit'){const t=Math.min(1,tt/A.dur);prog=ease(t)*tr.exitP;col=BLUE;alpha=t>.82?1-(t-.82)/.18:1;if(tt>=A.dur){p.anim=null;return}}
-    else{
-      if(tt<.15)prog=.34*eOut(tt/.15);
-      else if(tt<.33)prog=.34*(1-ease((tt-.15)/.18));
-      else prog=-.07*Math.sin(Math.min(1,(tt-.33)/.22)*Math.PI);
-      shake=.055*Math.sin(tt*72)*Math.max(0,1-tt/.45);col=RED;
-      if(tt>=A.dur){p.anim=null;col=WHITE;prog=0;shake=0}
-    }
-  }else if(p.hint){
-    const ht=now-p.hint.t0;
-    if(ht>p.hint.dur)p.hint=null;
-    else{const k=.5+.5*Math.cos(ht*Math.PI*2/.9);col=k>.5?BLUE:GOLD;
-      const r=ht<.7?2.8-2.1*eOut(ht/.7):.7+.18*k;ring={r,a:ht<.7?.35+.6*(ht/.7):.45+.45*k}}
-  }
-  const a=tr.s0+prog,b=a+tr.len;
-  const {pts,dir}=subPath(tr,a-.2,b);
-  if(pts.length<2)return;
-  const c=alpha<1?sctx:ctx;
-  if(alpha<1)sctx.clearRect(0,0,TEX,TEX);
-  const X=q=>geo.off+q[0]*geo.cell,Y=q=>geo.off+(N-q[1])*geo.cell;
+function segAt(tr,x){const C=tr.cum;for(let j=0;j<C.length-1;j++)if(x<=C[j+1])return j;return C.length-2}
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+function pointAt(tr,j,x){const L=tr.cum[j+1]-tr.cum[j];return lerp3(tr.V[j],tr.V[j+1],L>0?(x-tr.cum[j])/L:0)}
+function styleOf(p){ // pure: no state changes here
+  let prog=0,col=WHITE,alpha=1,shake=0,ring=null;const A=p.anim;
+  if(A){const tt=now-A.t0;
+    if(A.type==='exit'){const t=Math.min(1,tt/A.dur);prog=ease(t)*p.track.exitP;col=BLUE;alpha=t>.82?1-(t-.82)/.18:1}
+    else{if(tt<.15)prog=.34*eOut(tt/.15);else if(tt<.33)prog=.34*(1-ease((tt-.15)/.18));else prog=-.07*Math.sin(Math.min(1,(tt-.33)/.22)*Math.PI);
+      shake=.055*Math.sin(tt*72)*Math.max(0,1-tt/.45);col=RED}}
+  else if(p.hint){const ht=now-p.hint.t0,k=.5+.5*Math.cos(ht*Math.PI*2/.9);col=k>.5?BLUE:GOLD;
+    ring={r:ht<.7?2.8-2.1*eOut(ht/.7):.7+.18*k,a:ht<.7?.35+.6*(ht/.7):.45+.45*k}}
+  return {prog,col,alpha,shake,ring};
+}
+function drawSnake(ctx,fi,p,geo,dyn){
+  const tr=p.track,st=styleOf(p),F=faces[fi],N=G.N,s=S.s;
+  const a=tr.s0+st.prog-.2,b=tr.s0+st.prog+tr.len;
+  const off=st.shake?[tr.perp[0]*st.shake*s,tr.perp[1]*st.shake*s,tr.perp[2]*st.shake*s]:null;
+  const u=FD[fi].u,v=FD[fi].v;
+  const X=P=>{if(off)P=[P[0]+off[0],P[1]+off[1],P[2]+off[2]];return [geo.off+(vdot(P,u)+1)/s*geo.cell,geo.off+(N-(vdot(P,v)+1)/s)*geo.cell]};
+  // runs of the visible window that lie on this face
+  const runs=[];let cur=null;const C=tr.cum;
+  for(let j=0;j<C.length-1;j++){if(C[j+1]<a)continue;if(C[j]>b)break;
+    if(tr.SF[j]!==fi){cur=null;continue}
+    const pa=pointAt(tr,j,Math.max(a,C[j])),pb=pointAt(tr,j,Math.min(b,C[j+1]));
+    if(!cur){cur=[pa];runs.push(cur)}cur.push(pb)}
+  const ja=segAt(tr,a),jb=segAt(tr,b),tailHere=tr.SF[ja]===fi,headHere=p.hf===fi;
+  if(!runs.length&&!headHere)return;
+  const c=st.alpha<1?sctx:ctx;
+  if(st.alpha<1)sctx.clearRect(0,0,TEX,TEX);
   c.save();
-  if(shake){const px=-DY[p.dir]*shake,py=DX[p.dir]*shake;c.translate(px*geo.cell,-py*geo.cell)}
-  c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';c.lineWidth=.27*geo.cell;
-  c.beginPath();pts.forEach((q,i)=>i?c.lineTo(X(q),Y(q)):c.moveTo(X(q),Y(q)));c.stroke();
-  const h=pts[pts.length-1],dx=dir[0],dy=dir[1];
-  const tip=[h[0]+dx*.40,h[1]+dy*.40],base=[h[0]-dx*.09,h[1]-dy*.09],w=.30;
-  c.beginPath();c.moveTo(X(tip),Y(tip));
-  c.lineTo(X([base[0]-dy*w,base[1]+dx*w]),Y([base[0]-dy*w,base[1]+dx*w]));
-  c.lineTo(X([base[0]+dy*w,base[1]-dx*w]),Y([base[0]+dy*w,base[1]-dx*w]));
-  c.closePath();c.fill();
-  if(ring){c.globalAlpha=ring.a;c.strokeStyle=GOLD;c.lineWidth=.1*geo.cell;c.beginPath();c.arc(X(h),Y(h),ring.r*geo.cell,0,Math.PI*2);c.stroke()}
+  if(dyn){ // clip to the face square (plus the exit side on the head face) so seams stay razor clean
+    const o=geo.off,e=TEX-geo.off;let x0=o,y0=o,x1=e,y1=e;
+    if(headHere){const d=p.dir;if(d===0)x1=TEX;else if(d===2)x0=0;else if(d===1)y0=0;else y1=TEX}
+    c.beginPath();c.rect(x0,y0,x1-x0,y1-y0);c.clip();
+  }
+  c.strokeStyle=st.col;c.fillStyle=st.col;c.lineCap='butt';c.lineJoin='round';c.lineWidth=.27*geo.cell;
+  c.beginPath();
+  for(const r of runs){if(r.length<2)continue;r.forEach((q,i)=>{const[x,y]=X(q);i?c.lineTo(x,y):c.moveTo(x,y)})}
+  c.stroke();
+  if(tailHere){const[x,y]=X(pointAt(tr,ja,a));c.beginPath();c.arc(x,y,.135*geo.cell,0,Math.PI*2);c.fill()}
+  if(headHere){
+    const h=pointAt(tr,jb,b),V0=tr.V[jb],V1=tr.V[jb+1],L=Math.hypot(V1[0]-V0[0],V1[1]-V0[1],V1[2]-V0[2])||1;
+    const D=[(V1[0]-V0[0])/L,(V1[1]-V0[1])/L,(V1[2]-V0[2])/L],dx=vdot(D,u),dy=vdot(D,v);
+    const H=X(h),k=geo.cell;
+    // 2D arrowhead in face-local pixel space
+    const ux=dx,uy=-dy,px=-uy,py=ux;
+    const tip=[H[0]+ux*.40*k,H[1]+uy*.40*k],bs=[H[0]-ux*.09*k,H[1]-uy*.09*k],w=.30*k;
+    c.beginPath();c.moveTo(tip[0],tip[1]);c.lineTo(bs[0]+px*w,bs[1]+py*w);c.lineTo(bs[0]-px*w,bs[1]-py*w);c.closePath();c.fill();
+    if(st.ring){c.globalAlpha=st.ring.a;c.strokeStyle=GOLD;c.lineWidth=.1*k;c.beginPath();c.arc(H[0],H[1],st.ring.r*k,0,Math.PI*2);c.stroke()}
+  }
   c.restore();
-  if(alpha<1){ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.drawImage(scratch,0,0);ctx.restore()}
+  if(st.alpha<1){ctx.save();ctx.globalAlpha=Math.max(0,st.alpha);ctx.drawImage(scratch,0,0);ctx.restore()}
 }
 function drawFace(fi){
-  const F=faces[fi],ctx=F.ctx,fs=G.faces[fi],N=G.N,geo=geoOf();
-  if(F.stDirty){
-    const s=F.sctx;s.clearRect(0,0,TEX,TEX);
-    for(const p of fs.pieces)if(p.alive&&!p.anim&&!p.hint)drawSnake(s,N,p,geo);
-    F.stDirty=false;
-  }
+  const F=faces[fi],ctx=F.ctx,N=G.N,geo=geoOf(),list=G.facePieces[fi];
+  if(F.stDirty){const s=F.sctx;s.clearRect(0,0,TEX,TEX);
+    for(const i of list){const p=G.pieces[i];if(p.alive&&!p.anim&&!p.hint)drawSnake(s,fi,p,geo,false)}F.stDirty=false}
   ctx.clearRect(0,0,TEX,TEX);ctx.drawImage(F.st,0,0);
   let busy=false,exiting=false;
-  for(const p of fs.pieces){
-    if(!p.anim&&!p.hint)continue;
-    if(p.anim&&p.anim.type==='exit')exiting=true;
-    drawSnake(ctx,N,p,geo);
-    if(p.anim||p.hint)busy=true;
-    else if(p.alive){F.stDirty=true;busy=true}
-  }
-  fs.rings=fs.rings.filter(r=>now-r.t0<.75);
-  for(const r of fs.rings){
-    const t=(now-r.t0)/.75,x=geo.off+((r.cell%N)+.5)*geo.cell,y=geo.off+(N-((r.cell/N|0)+.5))*geo.cell;
+  for(const i of list){const p=G.pieces[i];if(!p.anim&&!p.hint)continue;
+    if(p.anim&&p.anim.type==='exit'&&p.hf===fi)exiting=true;drawSnake(ctx,fi,p,geo,true);busy=true}
+  F.rings=(F.rings||[]).filter(r=>now-r.t0<.75);
+  for(const r of F.rings){const c=r.cell%S.NN,t=(now-r.t0)/.75,x=geo.off+((c%N)+.5)*geo.cell,y=geo.off+(N-((c/N|0)+.5))*geo.cell;
     ctx.save();ctx.globalAlpha=(1-t)*.9;ctx.strokeStyle=RED;ctx.lineWidth=.08*geo.cell;
     ctx.beginPath();ctx.arc(x,y,(.32+.24*eOut(t))*geo.cell,0,Math.PI*2);ctx.stroke();
-    ctx.globalAlpha=(1-t)*.16;ctx.fillStyle=RED;ctx.fill();ctx.restore();busy=true;
-  }
-  if(exiting){ // snakes dissolve as they glide past the face edge
-    const o=geo.off,e=TEX-o;ctx.save();ctx.globalCompositeOperation='destination-out';
+    ctx.globalAlpha=(1-t)*.16;ctx.fillStyle=RED;ctx.fill();ctx.restore();busy=true}
+  if(exiting){const o=geo.off,e=TEX-o;ctx.save();ctx.globalCompositeOperation='destination-out';
     const band=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.85,'rgba(0,0,0,1)');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh)};
-    band(o,0,0,0,0,0,o,TEX);band(e,0,TEX,0,e,0,TEX-e,TEX);band(0,o,0,0,0,0,TEX,o);band(0,e,0,TEX,0,e,TEX,TEX-e);
-    ctx.restore();
+    band(o,0,0,0,0,0,o,TEX);band(e,0,TEX,0,e,0,TEX-e,TEX);band(0,o,0,0,0,0,TEX,o);band(0,e,0,TEX,0,e,TEX,TEX-e);ctx.restore()}
+  F.tex.needsUpdate=true;F.active=busy||F.stDirty;
+}
+function wake(p){for(const f of p.faces){faces[f].stDirty=true;faces[f].active=true}faces[p.hf].active=true}
+function tickPieces(){ // expire animations centrally so every face of a cross-face piece agrees
+  if(!G)return;
+  for(const p of G.pieces){
+    if(p.anim&&now-p.anim.t0>=p.anim.dur){p.anim=null;wake(p)}
+    else if(!p.anim&&p.hint&&now-p.hint.t0>p.hint.dur){p.hint=null;wake(p)}
+    else if(p.anim||p.hint)for(const f of p.faces)faces[f].active=true;
   }
-  F.tex.needsUpdate=true;
-  F.active=busy||F.stDirty;
 }
 
 // ---------- logic ----------
@@ -516,30 +657,30 @@ function facingOf(fi,q=cube.quaternion){
   const toCam=camera.position.clone().sub(cube.position).sub(nW).normalize();
   return nW.dot(toCam);
 }
-function tryMove(fi,i){
-  const fs=G.faces[fi],p=fs.pieces[i];
-  if(!p.alive||G.won)return;
+function tryMove(i){
+  const p=G.pieces[i];
+  if(!p||!p.alive||G.won)return;
   Snd.tick();
-  const b=rayBlocked(G.N,fs.grid,p);
+  const b=blockedBy(p);
   p.hint=null;
   if(b===-1){
-    for(const c of p.cells)fs.grid[c]=-1;
+    let cleared=false;
+    for(const c of p.cells){G.occ[c]=-1;const f=faceOf(S,c);if(--G.faceCells[f]===0)cleared=true}
     p.alive=false;
     G.combo=(now-G.lastMove<2.6)?G.combo+1:0;G.lastMove=now;
-    p.anim={type:'exit',t0:now,dur:Math.min(1.05,Math.max(.55,.4+.04*p.track.exitP))};
+    p.anim={type:'exit',t0:now,dur:Math.min(1.35,Math.max(.55,.4+.035*p.track.exitP))};
     Snd.whoosh(G.combo);
-    fs.left--;G.left--;
-    tipOff();
-    if(G.left===0){G.won=true;setTimeout(()=>{Snd.chime(true);showWin()},850)}
-    else if(fs.left===0)setTimeout(()=>Snd.chime(false),380);
+    G.left--;tipOff();
+    if(G.left===0){G.won=true;setTimeout(()=>{Snd.chime(true);showWin()},p.anim.dur*1000+250)}
+    else if(cleared)setTimeout(()=>Snd.chime(false),380);
   }else{
     p.anim={type:'block',t0:now,dur:.56};
-    fs.rings.push({cell:b,t0:now});
+    faces[faceOf(S,b)].rings.push({cell:b,t0:now});
     G.mistakes++;G.combo=0;
     setTimeout(()=>Snd.knock(),40);
     if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   }
-  faces[fi].stDirty=true;faces[fi].active=true;updateHUD();
+  wake(p);updateHUD();
 }
 function starsNow(){
   const t1=Math.max(2,Math.round(G.total*.03)),pen=G.mistakes+G.hints;
@@ -549,28 +690,20 @@ function hint(){
   if(!G||G.won)return;
   Snd.init();
   let best=null;
-  G.faces.forEach((fs,fi)=>{
-    const cands=fs.pieces.map((p,i)=>i).filter(i=>fs.pieces[i].alive&&!fs.pieces[i].anim&&rayBlocked(G.N,fs.grid,fs.pieces[i])===-1);
-    if(!cands.length)return;
-    const f=facingOf(fi);
-    if(!best||f>best.f)best={fi,f,i:cands[(Math.random()*cands.length)|0]};
-  });
+  G.pieces.forEach((p,i)=>{if(!p.alive||p.anim||blockedBy(p)!==-1)return;
+    const f=facingOf(p.hf)+Math.random()*.05;if(!best||f>best.f)best={i,f}});
   if(!best)return;
+  const p=G.pieces[best.i];
   let q1=cube.quaternion.clone();
   if(best.f<.6){
-    const nW=faces[best.fi].n.clone().applyQuaternion(cube.quaternion);
+    const nW=faces[p.hf].n.clone().applyQuaternion(cube.quaternion);
     const T=new THREE.Vector3(.2,.26,1).normalize();
     q1=new THREE.Quaternion().setFromUnitVectors(nW,T).multiply(cube.quaternion.clone());
     rotAnim={q0:cube.quaternion.clone(),q1,t0:now,dur:.85};angVel=0;
   }
-  const p=G.faces[best.fi].pieces[best.i],F=faces[best.fi],N=G.N,h=p.cells[p.cells.length-1];
-  if(zoomT>1.15){ // keep the hinted arrowhead in view when zoomed in
-    const hu=((h%N)+.5)/N*2-1,hv=(((h/N)|0)+.5)/N*2-1;
-    const w=F.n.clone().add(F.u.clone().multiplyScalar(hu)).add(F.v.clone().multiplyScalar(hv)).applyQuaternion(q1);
-    panT.set(-w.x,-w.y);clampPan();
-  }
+  if(zoomT>1.15){const h=p.cells[p.cells.length-1],w=new THREE.Vector3(...S.P(h)).applyQuaternion(q1);panT.set(-w.x,-w.y);clampPan()}
   p.hint={t0:now,dur:3.2};
-  G.hints++;F.stDirty=true;F.active=true;
+  G.hints++;wake(p);
   Snd.tick();updateHUD();
 }
 
@@ -580,6 +713,7 @@ const starHTML=n=>[0,1,2].map(i=>`<i class="${i<n?'':'off'}"></i>`).join('');
 function updateHUD(){
   $('lvLbl').textContent='Level '+G.L;
   const b=$('badge');b.textContent=TIERS[G.tier].name;b.style.setProperty('--bc',TIER_COL[G.tier]);
+  $('wrapB').style.display=G.wrap?'':'none';
   $('left').textContent=G.left;
   $('hudStars').innerHTML=starHTML(starsNow());
 }
@@ -591,28 +725,32 @@ const WIN_LINES=['Beautifully done.','Calm and clear.','Every path found.','Smoo
 function showWin(){
   const s=starsNow(),L=G.L;
   save.stars[L]=Math.max(save.stars[L]||0,s);persist();
-  $('winT').textContent=`Level ${L} cleared`;
+  $('winT').textContent=L===100?'Level 100 cleared — 3D wrap unlocked':`Level ${L} cleared`;
   $('winStars').innerHTML=starHTML(s);
-  $('winP').textContent=L>=LEVEL_COUNT?'You finished every level. Sweet dreams.':`${G.total} arrows untangled. ${WIN_LINES[L%WIN_LINES.length]}`;
+  $('winP').textContent=L>=LEVEL_COUNT?'All 1,000 levels. Legendary. Sweet dreams.':L===100?'From Level 101, arrows wrap over the cube’s edges.':`${G.total} arrows untangled. ${WIN_LINES[L%WIN_LINES.length]}`;
   $('nextBtn').style.display=L>=LEVEL_COUNT?'none':'';
   showOv('win');
   angVel=.35;velAxis.set(0,1,0);
 }
-let selTier=0;
+// level select: tier tabs + 50-level pages (never more than 50 buttons in the DOM)
+let selTier=0,selPage=0;const PAGE=50;
 function renderSel(){
   $('tabs').innerHTML=TIERS.map((t,i)=>`<button data-t="${i}" class="${i===selTier?'on':''}">${t.name}<small>${t.label} · ${t.from}–${t.to}</small></button>`).join('');
-  const T=TIERS[selTier],out=[];
-  for(let L=T.from;L<=T.to;L++){const n=levelSize(L),s=save.stars[L]||0;
+  const T=TIERS[selTier],pages=Math.ceil((T.to-T.from+1)/PAGE);
+  $('pages').innerHTML=pages>1?Array.from({length:pages},(_,i)=>{const a=T.from+i*PAGE,b=Math.min(T.to,a+PAGE-1);return `<button data-p="${i}" class="${i===selPage?'on':''}">${a}–${b}</button>`}).join(''):'';
+  const from=T.from+selPage*PAGE,to=Math.min(T.to,from+PAGE-1),out=[];
+  for(let L=from;L<=to;L++){const n=levelSize(L),s=save.stars[L]||0;
     out.push(`<button data-l="${L}" class="${G&&G.L===L?'cur':''}">${L}<small>${n}×${n}</small><span class="stars">${starHTML(s)}</span></button>`)}
   $('lvGrid').innerHTML=out.join('');
 }
 function openSelect(){
-  selTier=G?G.tier:0;renderSel();showOv('sel');
+  selTier=G?G.tier:0;selPage=G?Math.floor((G.L-TIERS[selTier].from)/PAGE):0;renderSel();showOv('sel');
   const cur=$('lvGrid').querySelector('.cur');if(cur)cur.scrollIntoView({block:'center'});
-  const tb=$('tabs').querySelector('.on');if(tb)tb.scrollIntoView({inline:'center',block:'nearest'});
+  for(const id of ['tabs','pages']){const tb=$(id).querySelector('.on');if(tb)tb.scrollIntoView({inline:'center',block:'nearest'})}
 }
 function goLevel(L){Snd.init();Snd.tick();hideOv('sel');setTimeout(()=>startLevel(L),30)}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;selTier=+b.dataset.t;renderSel();$('lvGrid').scrollTop=0});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;selTier=+b.dataset.t;selPage=0;renderSel();$('lvGrid').scrollTop=0});
+$('pages').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;selPage=+b.dataset.p;renderSel();$('lvGrid').scrollTop=0});
 $('lvGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)goLevel(+b.dataset.l)});
 $('jump').addEventListener('submit',e=>{e.preventDefault();const v=parseInt($('jumpIn').value,10);if(v>=1&&v<=LEVEL_COUNT){$('jumpIn').value='';$('jumpIn').blur();goLevel(v)}});
 $('lvBtn').onclick=()=>{Snd.init();openSelect()};
@@ -718,13 +856,14 @@ function tap(x,y){
   const lp=cube.worldToLocal(hit.point.clone());
   const a=[Math.abs(lp.x),Math.abs(lp.y),Math.abs(lp.z)],m=a.indexOf(Math.max(...a));
   const fi=m===0?(lp.x>0?0:1):m===1?(lp.y>0?2:3):(lp.z>0?4:5);
-  const F=faces[fi],N=G.N,fs=G.faces[fi];
+  const F=faces[fi],N=G.N,base=fi*S.NN;
   const gx=(Math.max(-1,Math.min(1,lp.dot(F.u)))+1)/2*N,gy=(Math.max(-1,Math.min(1,lp.dot(F.v)))+1)/2*N;
-  const cx=Math.min(N-1,Math.floor(gx)),cy=Math.min(N-1,Math.floor(gy)),j=fs.grid[cy*N+cx];
-  if(j>=0){lastEmpty=null;tryMove(fi,j);return}
+  const cx=Math.min(N-1,Math.floor(gx)),cy=Math.min(N-1,Math.floor(gy)),j=G.occ[base+cy*N+cx];
+  if(j>=0){lastEmpty=null;tryMove(j);return}
   let bi=-1,bd=1e9;
-  fs.pieces.forEach((p,i)=>{if(!p.alive)return;for(const c of p.cells){const d=Math.hypot((c%N)+.5-gx,((c/N)|0)+.5-gy);if(d<bd){bd=d;bi=i}}});
-  if(bi>=0&&bd<.95){lastEmpty=null;tryMove(fi,bi)}else emptyTap(x,y);
+  for(let y=Math.max(0,cy-1);y<=Math.min(N-1,cy+1);y++)for(let x=Math.max(0,cx-1);x<=Math.min(N-1,cx+1);x++){
+    const k=G.occ[base+y*N+x];if(k<0)continue;const d=Math.hypot(x+.5-gx,y+.5-gy);if(d<bd){bd=d;bi=k}}
+  if(bi>=0&&bd<.95){lastEmpty=null;tryMove(bi)}else emptyTap(x,y);
 }
 
 // ---------- loop ----------
@@ -738,6 +877,7 @@ function frame(tms){
   const it=Math.min(1,(now-intro)/.6);cube.scale.setScalar(.9+.1*eOut(it));
   cube.position.set(pan.x,pan.y,0);
   camera.position.set(0,0,baseDist/zoom);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+  tickPieces();
   faces.forEach((F,i)=>{
     const f=facingOf(i);F.facing=f;
     F.mat.uniforms.uBack.value=1-sstep(-.06,.2,f);
