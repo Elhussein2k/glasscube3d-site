@@ -30,7 +30,7 @@ body{height:100dvh;background:radial-gradient(120% 85% at 50% 42%,var(--bg1),var
 .stars i{width:11px;height:11px;display:block;background:var(--star);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .stars i.off{background:var(--off)}
 .wide{padding:0 22px;min-width:116px;justify-content:center;font-size:15px}
-#tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 76px);text-align:center;color:var(--muted);font-size:13px;pointer-events:none;transition:opacity .8s;z-index:4}
+#tip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 124px);text-align:center;color:var(--muted);font-size:13px;pointer-events:none;transition:opacity .8s;z-index:4}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:rgba(10,14,22,.18);opacity:0;pointer-events:none;transition:opacity .35s;touch-action:auto}
 body.night .ov{background:rgba(0,0,0,.4)}
 .ov.on{opacity:1;pointer-events:auto}
@@ -50,6 +50,20 @@ body.night .ov{background:rgba(0,0,0,.4)}
 .lv button:disabled{opacity:.35;cursor:default}
 .lv .stars i{width:8px;height:8px}
 .lv small{font-size:9px;color:var(--muted);font-weight:500}
+#lvBtn{flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 14px 0 16px;height:46px}
+#lvBtn .l1{display:flex;align-items:center;gap:4px;font-size:14px}
+#lvBtn svg{width:15px;height:15px}
+.badge{font-size:9.5px;font-weight:750;letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:var(--bc,#2FA36B);color:#fff}
+.zoom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);display:flex;gap:6px;z-index:5}
+.zoom .pill{width:44px;height:40px;padding:0;justify-content:center;font-size:20px;font-weight:500;box-shadow:none}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;touch-action:pan-x}
+.tabs button{flex:none;border:1px solid var(--pb);background:var(--pill);color:var(--ink);border-radius:12px;padding:8px 10px;font:650 12px/1.15 inherit;font-family:inherit;cursor:pointer;text-align:left}
+.tabs button small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.tabs button.on{background:var(--ink);color:var(--bg1)}
+.tabs button.on small{color:inherit;opacity:.7}
+.jump{display:flex;gap:8px;margin:0 2px 10px}
+.jump input{flex:1;height:44px;border-radius:12px;border:1px solid var(--pb);background:var(--pill);color:var(--ink);font:16px inherit;font-family:inherit;padding:0 12px}
+.jump .pill{box-shadow:none}
 #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;color:var(--muted)}
 </style>
 </head>
@@ -57,7 +71,7 @@ body.night .ov{background:rgba(0,0,0,.4)}
 <canvas id="c"></canvas>
 
 <div class="bar top">
-  <button class="pill" id="lvBtn" aria-label="Level select"><span id="lvLbl">Level 1</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+  <button class="pill" id="lvBtn" aria-label="Level select"><span class="l1"><span id="lvLbl">Level 1</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span><span class="badge" id="badge">EASY</span></button>
   <div class="pill mid" aria-live="polite"><div class="n"><span id="left">0</span> <small>left</small></div><div class="stars" id="hudStars"><i></i><i></i><i></i></div></div>
   <div class="grp">
     <button class="pill icon" id="thBtn" aria-label="Toggle bedtime mode"></button>
@@ -65,7 +79,12 @@ body.night .ov{background:rgba(0,0,0,.4)}
   </div>
 </div>
 
-<div id="tip">Drag to turn the cube · tap an arrow whose path is clear</div>
+<div class="zoom">
+  <button class="pill" id="zOut" aria-label="Zoom out">−</button>
+  <button class="pill" id="zFit" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="pill" id="zIn" aria-label="Zoom in">+</button>
+</div>
+<div id="tip">Drag to turn · pinch to zoom · tap a clear arrow</div>
 
 <div class="bar bottom">
   <button class="pill wide" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
@@ -81,6 +100,8 @@ body.night .ov{background:rgba(0,0,0,.4)}
 
 <div class="ov" id="sel"><div class="card sel">
   <div class="selh"><span>Levels</span><button class="pill icon" id="selClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="tabs" id="tabs"></div>
+  <form class="jump" id="jump"><input id="jumpIn" type="number" inputmode="numeric" min="1" max="100" placeholder="Go to level 1–100" aria-label="Level number"><button class="pill pri" type="submit">Go</button></form>
   <div class="lv" id="lvGrid"></div>
 </div></div>
 
@@ -96,65 +117,125 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 const DX=[1,0,-1,0], DY=[0,1,0,-1]; // 0 right(+u) 1 up(+v) 2 left 3 down
 function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=(r()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function dirOf(a,b,N){const dx=(b%N)-(a%N),dy=((b/N)|0)-((a/N)|0);return dx===1?0:dy===1?1:dx===-1?2:3}
-function levelSize(L){return L<=2?4:L<=8?5:L<=20?6:L<=36?7:8}
-const LEVEL_COUNT=60;
+const LEVEL_COUNT=100;
+function levelSize(L){return L<=5?6:L<=15?8:L<=30?10:L<=55?12:L<=70?14:L<=85?15:16}
+function tierOf(L){return L<=5?0:L<=15?1:L<=30?2:L<=55?3:4}
+const TIERS=[
+  {name:'EASY',from:1,to:5,label:'6×6',free:.15,len:[2,5]},
+  {name:'MEDIUM',from:6,to:15,label:'8×8',free:.14,len:[2,6]},
+  {name:'HARD',from:16,to:30,label:'10×10',free:.12,len:[3,6]},
+  {name:'VERY HARD',from:31,to:55,label:'12×12',free:.10,len:[3,7]},
+  {name:'SUPER HARD',from:56,to:100,label:'14–16',free:.085,len:[3,9]}];
 // first occupied cell on the straight ray ahead of the arrowhead (own body counts), or -1
 function rayBlocked(N,grid,p){
   const h=p.cells[p.cells.length-1];let x=h%N,y=(h/N)|0;const d=p.dir;
   for(;;){x+=DX[d];y+=DY[d];if(x<0||y<0||x>=N||y>=N)return -1;const k=y*N+x;if(grid[k]!==-1)return k}
 }
-// exact forward solver: removal only ever frees cells, so greedy peeling decides solvability
+function gridOf(N,pieces,alive){const g=new Int16Array(N*N).fill(-1);pieces.forEach((p,i)=>{if(!alive||alive[i])for(const c of p.cells)g[c]=i});return g}
+// exact forward solver: removing a piece only ever frees cells, so peeling every free piece decides solvability
 function solveFace(N,pieces,alive){
-  const grid=new Int16Array(N*N).fill(-1),rem=new Set();
-  pieces.forEach((p,i)=>{if(alive[i]){rem.add(i);for(const c of p.cells)grid[c]=i}});
-  const order=[];let prog=true;
-  while(prog&&rem.size){prog=false;for(const i of [...rem]){if(rayBlocked(N,grid,pieces[i])===-1){order.push(i);rem.delete(i);for(const c of pieces[i].cells)grid[c]=-1;prog=true}}}
-  // rebuild grid of stuck pieces
-  return {order,stuck:[...rem],grid};
+  const grid=gridOf(N,pieces,alive);let rem=[];pieces.forEach((p,i)=>{if(!alive||alive[i])rem.push(i)});
+  const order=[];let layers=0;
+  while(rem.length){
+    const free=[],keep=[];for(const i of rem)(rayBlocked(N,grid,pieces[i])===-1?free:keep).push(i);
+    if(!free.length)break;
+    for(const i of free){order.push(i);for(const c of pieces[i].cells)grid[c]=-1}
+    rem=keep;layers++;
+  }
+  return {order,stuck:rem,grid,layers};
 }
 function mkPiece(cells,N){return {cells,dir:dirOf(cells[cells.length-2],cells[cells.length-1],N)}}
-function pickLen(r,a,b){const t=(r()+r()+r())/3;return a+Math.min(b-a,Math.floor(t*(b-a+1)))}
-function genFace(N,seed){
-  const rng=mulberry32(seed);
-  const minL=N<=5?2:3,maxL=N<=4?4:N<=5?5:6;
+function pickLen(r,a,b){const t=(r()+r())/2;return a+Math.min(b-a,Math.floor(t*(b-a+1)))}
+// split a region of cells into 1–3 snake paths (Warnsdorff-style walks)
+function partition(region,N,rng,maxLen){
+  const R=new Set(region),out=[];
+  const nb=c=>{const x=c%N,y=(c/N)|0,r=[];for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(nx>=0&&ny>=0&&nx<N&&ny<N&&R.has(ny*N+nx))r.push(ny*N+nx)}return r};
+  while(R.size){
+    let cs=[...R];shuffle(cs,rng);cs.sort((a,b)=>nb(a).length-nb(b).length);
+    let cur=cs[0];const path=[cur];R.delete(cur);
+    while(path.length<maxLen){const n=shuffle(nb(cur),rng);if(!n.length)break;n.sort((a,b)=>nb(a).length-nb(b).length);
+      cur=rng()<.8?n[0]:n[n.length-1];path.push(cur);R.delete(cur)}
+    if(path.length<2)return null;
+    out.push(path);if(out.length>3)return null;
+  }
+  return out;
+}
+// tension pass: reshape free arrows (with a neighbour) so heads point inward, keeping every face verified-solvable
+function tension(N,pieces,T,rng,maxL){
+  const target=Math.max(1,Math.round(pieces.length*T.free));
+  const grid=gridOf(N,pieces);
+  const isFree=p=>rayBlocked(N,grid,p)===-1;
+  let free=pieces.filter(isFree).length;
+  // 1) cheap flips
+  for(const i of shuffle(pieces.map((_,i)=>i),rng)){
+    if(free<=target)break;const old=pieces[i];if(!isFree(old))continue;
+    const q=mkPiece(old.cells.slice().reverse(),N);if(isFree(q))continue;
+    pieces[i]=q;if(solveFace(N,pieces).stuck.length)pieces[i]=old;else free--;
+  }
+  // 2) regional re-partition with a neighbour
+  const owner=()=>{const g=new Int16Array(N*N).fill(-1);pieces.forEach((p,i)=>{for(const c of p.cells)g[c]=i});return g};
+  let budget=pieces.length*4;
+  while(free>target&&budget-->0){
+    const fr=pieces.map((p,i)=>i).filter(i=>isFree(pieces[i]));if(!fr.length)break;
+    const i=fr[(rng()*fr.length)|0],own=owner(),nbs=new Set();
+    for(const c of pieces[i].cells){const x=c%N,y=(c/N)|0;for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=own[ny*N+nx];if(j>=0&&j!==i)nbs.add(j)}}
+    const nl=[...nbs];if(!nl.length)continue;
+    const j=nl[(rng()*nl.length)|0],region=[...pieces[i].cells,...pieces[j].cells];
+    const before=(isFree(pieces[i])?1:0)+(isFree(pieces[j])?1:0);
+    for(let tr=0;tr<10;tr++){
+      const parts=partition(region,N,rng,maxL);if(!parts)continue;
+      const np=parts.map(c=>{const A=mkPiece(c,N),B=mkPiece(c.slice().reverse(),N);const fa=isFree(A),fb=isFree(B);return fa&&!fb?B:fb&&!fa?A:(rng()<.5?A:B)});
+      const after=np.filter(isFree).length;
+      if(after>=before)continue;
+      const cand=pieces.filter((_,k)=>k!==i&&k!==j).concat(np);
+      if(solveFace(N,cand).stuck.length)continue;
+      pieces=cand;free+=after-before;break;
+    }
+  }
+  return pieces;
+}
+function genFace(N,seed,tier){
+  const rng=mulberry32(seed),T=TIERS[tier];
+  const minL=T.len[0],maxL=T.len[1];
   let best=null,bestScore=-1;
-  const attempts=N<=5?14:9;
+  const attempts=N<=8?6:N<=12?4:3;
   for(let at=0;at<attempts;at++){
     const grid=new Int16Array(N*N).fill(-1);let pieces=[];
     const order=shuffle([...Array(N*N).keys()],rng);
     for(const s of order){
       if(grid[s]!==-1)continue;
-      const target=pickLen(rng,minL,maxL),id=pieces.length,path=[s];grid[s]=id;let d=-1;
+      const target=pickLen(rng,minL,maxL),id=pieces.length,path=[s];grid[s]=id;let d=-1,run=0;
       while(path.length<target){
         const cur=path[path.length-1],x=cur%N,y=(cur/N)|0,opts=[];
         for(let k=0;k<4;k++){const nx=x+DX[k],ny=y+DY[k];if(nx<0||ny<0||nx>=N||ny>=N||grid[ny*N+nx]!==-1)continue;opts.push(k)}
         if(!opts.length)break;
         let k;
-        if(d>=0&&opts.includes(d)&&rng()<0.38)k=d;
+        if(d>=0&&opts.includes(d)&&run<2&&rng()<0.45)k=d;
         else{const t=opts.filter(o=>o!==d);const src=t.length?t:opts;k=src[(rng()*src.length)|0]}
-        d=k;const nc=(y+DY[k])*N+(x+DX[k]);path.push(nc);grid[nc]=id;
+        run=k===d?run+1:0;d=k;const nc=(y+DY[k])*N+(x+DX[k]);path.push(nc);grid[nc]=id;
       }
       if(path.length<2){grid[s]=-1;continue}
       pieces.push({cells:path});
     }
-    // absorb lonely cells into a neighbouring piece end
     for(let pass=0;pass<2;pass++)for(let k=0;k<N*N;k++){
       if(grid[k]!==-1)continue;const x=k%N,y=(k/N)|0;
       for(const q of shuffle([0,1,2,3],rng)){
         const nx=x+DX[q],ny=y+DY[q];if(nx<0||ny<0||nx>=N||ny>=N)continue;
-        const nk=ny*N+nx,j=grid[nk];if(j<0)continue;const p=pieces[j];if(p.cells.length>maxL)continue;
+        const nk=ny*N+nx,j=grid[nk];if(j<0)continue;const p=pieces[j];if(p.cells.length>=maxL)continue;
         if(p.cells[p.cells.length-1]===nk){p.cells.push(k);grid[k]=j;break}
         if(p.cells[0]===nk){p.cells.unshift(k);grid[k]=j;break}
       }
     }
-    pieces=pieces.map(p=>{const c=rng()<0.5?p.cells.slice().reverse():p.cells.slice();return mkPiece(c,N)});
-    // verified repair loop: flip → trim → drop, until the forward solver clears everything
+    // orient heads inward (blocked) whenever possible
+    pieces=pieces.map(p=>{const A=mkPiece(p.cells.slice(),N),B=mkPiece(p.cells.slice().reverse(),N);
+      const ba=rayBlocked(N,grid,A)!==-1,bb=rayBlocked(N,grid,B)!==-1;return ba&&!bb?A:bb&&!ba?B:(rng()<.5?A:B)});
+    // repair loop: flip → trim → drop, until the forward solver clears everything
     const alive=pieces.map(()=>true);
-    for(let guard=0;guard<400;guard++){
+    for(let guard=0;guard<2000;guard++){
       const {stuck,grid:g}=solveFace(N,pieces,alive);
       if(!stuck.length)break;
       shuffle(stuck,rng);let fixed=false;
-      for(const i of stuck){const rc=pieces[i].cells.slice().reverse(),q=mkPiece(rc,N);if(rayBlocked(N,g,q)===-1){pieces[i]=q;fixed=true;break}}
+      for(const i of stuck){const q=mkPiece(pieces[i].cells.slice().reverse(),N);if(rayBlocked(N,g,q)===-1){pieces[i]=q;fixed=true;break}}
       if(fixed)continue;
       for(const i of stuck){
         const c=pieces[i].cells;if(c.length<3)continue;
@@ -174,26 +255,29 @@ function genFace(N,seed){
     }
     const fin=pieces.filter((p,i)=>alive[i]);
     const cov=fin.reduce((s,p)=>s+p.cells.length,0)/(N*N);
-    const twos=fin.filter(p=>p.cells.length===2).length;
-    const bends=fin.reduce((s,p)=>{let b=0;for(let i=2;i<p.cells.length;i++)if(dirOf(p.cells[i-2],p.cells[i-1],N)!==dirOf(p.cells[i-1],p.cells[i],N))b++;return s+b},0);
-    const score=cov-0.012*twos*(N>5?1:0.3)+0.004*bends;
+    const score=cov-0.004*fin.filter(p=>p.cells.length===2).length;
     if(score>bestScore){bestScore=score;best=fin}
   }
-  // final guarantee
-  if(solveFace(N,best,best.map(()=>true)).stuck.length)throw new Error('unsolvable face');
+  best=tension(N,best,T,rng,maxL);
+  if(solveFace(N,best).stuck.length)throw new Error('unsolvable face');
   return best;
 }
 function genLevel(L){
-  const N=levelSize(L);
-  return {N,faces:[0,1,2,3,4,5].map(f=>genFace(N,((L*1000003)^(f*7919+0x9E3779B1))>>>0))};
+  const N=levelSize(L),t=tierOf(L);
+  return {N,tier:t,faces:[0,1,2,3,4,5].map(f=>genFace(N,((L*1000003)^(f*7919+0x9E3779B1))>>>0,t))};
 }
 // ================= GEN-END =================
 
 // ---------- persistence ----------
-const SKEY='glasscube3d_v2';
-const save={unlocked:1,stars:{},level:1,sound:true,night:null};
+const SKEY='glasscube3d_v3';
+const save={stars:{},level:1,sound:true,night:null};
+try{const old=JSON.parse(localStorage.getItem('glasscube3d_v2')||'{}');if('sound' in old)save.sound=old.sound}catch(e){}
 try{Object.assign(save,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
-if(save.night===null){const h=new Date().getHours();save.night=(h>=20||h<6)}
+// Bedtime mode follows the clock (8 PM–6 AM); a manual toggle holds until the next 6 AM / 8 PM switch
+function lastSwitch(){const d=new Date(),h=d.getHours(),b=new Date(d);b.setMinutes(0,0,0);
+  if(h>=20)b.setHours(20);else if(h>=6)b.setHours(6);else{b.setDate(b.getDate()-1);b.setHours(20)}return b.getTime()}
+{const h=new Date().getHours();save.night=(h>=20||h<6);
+ if(save.override&&save.override.t>lastSwitch())save.night=save.override.night}
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 
 // ---------- audio (calm ASMR synth) ----------
@@ -232,7 +316,7 @@ const cvs=document.getElementById('c');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true})}catch(e){document.getElementById('err').style.display='flex';throw e}
 renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2.5));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,3));
 renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(30,1,.1,100);
@@ -245,7 +329,7 @@ const FACE_DEFS=[
   {n:[1,0,0],u:[0,0,-1],v:[0,1,0]},{n:[-1,0,0],u:[0,0,1],v:[0,1,0]},
   {n:[0,1,0],u:[1,0,0],v:[0,0,-1]},{n:[0,-1,0],u:[1,0,0],v:[0,0,1]},
   {n:[0,0,1],u:[1,0,0],v:[0,1,0]},{n:[0,0,-1],u:[-1,0,0],v:[0,1,0]}];
-const MARGIN=.5, TEX=1280;
+const MARGIN=.35, TEX=1536;
 const VS=`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`;
 const FS=`uniform sampler2D uMap;uniform vec3 uInk;uniform float uBack;uniform float uGhost;varying vec2 vUv;
 void main(){vec4 t=texture2D(uMap,vUv);if(t.a<0.004)discard;
@@ -257,12 +341,13 @@ const faces=FACE_DEFS.map(d=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=TEX;
   const ctx=canvas.getContext('2d');
   const tex=new THREE.CanvasTexture(canvas);tex.anisotropy=maxAniso;tex.minFilter=THREE.LinearMipmapLinearFilter;
-  const mat=new THREE.ShaderMaterial({uniforms:{uMap:{value:tex},uInk:{value:new THREE.Color()},uBack:{value:0},uGhost:{value:.2}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
+  const mat=new THREE.ShaderMaterial({uniforms:{uMap:{value:tex},uInk:{value:new THREE.Color()},uBack:{value:0},uGhost:{value:.19}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2+2*MARGIN,2+2*MARGIN),mat);
   mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(u,v,n));
   mesh.position.copy(n).multiplyScalar(1.004);
   cube.add(mesh);
-  return {n,u,v,canvas,ctx,tex,mat,mesh,active:false,facing:1};
+  const st=document.createElement('canvas');st.width=st.height=TEX;
+  return {n,u,v,canvas,ctx,tex,mat,mesh,active:false,facing:1,st,sctx:st.getContext('2d'),stDirty:true};
 });
 const scratch=document.createElement('canvas');scratch.width=scratch.height=TEX;const sctx=scratch.getContext('2d');
 
@@ -302,7 +387,8 @@ function applySound(){
 }
 
 // ---------- game state ----------
-const BLUE='#1E90FF',BLUE2='#8CC6FF',RED='#EF4444',WHITE='#ffffff';
+const BLUE='#1E90FF',BLUE2='#8CC6FF',GOLD='#F2B01E',RED='#EF4444',WHITE='#ffffff';
+const TIER_COL=['#2FA36B','#2E86DE','#E0861E','#D94A4A','#7A4BD1'];
 let G=null,now=0;
 function buildTrack(p,N){
   const raw=p.cells.map(k=>[(k%N)+.5,((k/N)|0)+.5]);
@@ -313,14 +399,13 @@ function buildTrack(p,N){
     const col=Math.sign(b[0]-a[0])===Math.sign(c[0]-b[0])&&Math.sign(b[1]-a[1])===Math.sign(c[1]-b[1]);if(!col)pts.push(b)}
   pts.push(all[all.length-1]);
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  const hx=h[0],hy=h[1],toEdge=[N-hx,N-hy,hx,hy][p.dir];
-  const len=p.cells.length-1;
+  const toEdge=[N-h[0],N-h[1],h[0],h[1]][p.dir],len=p.cells.length-1;
   return {pts,cum,s0:3,len,exitP:len+toEdge+.95};
 }
 function startLevel(L,{keepView=false}={}){
-  L=Math.max(1,Math.min(LEVEL_COUNT,L));
+  L=Math.max(1,Math.min(LEVEL_COUNT,L|0||1));
   const lv=genLevel(L);
-  G={L,N:lv.N,mistakes:0,hints:0,won:false,combo:0,lastMove:-9,total:0,left:0,
+  G={L,N:lv.N,tier:lv.tier,mistakes:0,hints:0,won:false,combo:0,lastMove:-9,total:0,left:0,
     faces:lv.faces.map(ps=>{
       const grid=new Int16Array(lv.N*lv.N).fill(-1);
       const pieces=ps.map((p,i)=>{for(const c of p.cells)grid[c]=i;return {cells:p.cells,dir:p.dir,alive:true,anim:null,hint:null,track:buildTrack(p,lv.N)}});
@@ -328,13 +413,13 @@ function startLevel(L,{keepView=false}={}){
     })};
   G.total=G.left=G.faces.reduce((s,f)=>s+f.left,0);
   save.level=L;persist();
-  if(!keepView){cube.quaternion.copy(INIT_Q);angVel=0}
+  if(!keepView){cube.quaternion.copy(INIT_Q);angVel=0;zoomT=1;panT.set(0,0)}
   rotAnim=null;intro=now;
-  faces.forEach((f,i)=>{f.active=true;drawFace(i)});
+  faces.forEach((f,i)=>{f.stDirty=true;f.active=true;drawFace(i)});
   hideOv('win');updateHUD();
 }
 
-// ---------- drawing ----------
+// ---------- drawing (static layer cached per face; only moving arrows redraw) ----------
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const eOut=t=>1-Math.pow(1-t,3);
 function subPath(tr,a,b){
@@ -351,8 +436,9 @@ function subPath(tr,a,b){
   }
   return {pts:out,dir};
 }
+function geoOf(){const scale=TEX/(2+2*MARGIN);return {cell:2/G.N*scale,off:MARGIN*scale}}
 function drawSnake(ctx,N,p,geo){
-  const tr=p.track;let prog=0,col=WHITE,alpha=1,shake=0;
+  const tr=p.track;let prog=0,col=WHITE,alpha=1,shake=0,ring=null;
   const A=p.anim;
   if(A){
     const tt=now-A.t0;
@@ -367,7 +453,8 @@ function drawSnake(ctx,N,p,geo){
   }else if(p.hint){
     const ht=now-p.hint.t0;
     if(ht>p.hint.dur)p.hint=null;
-    else{const k=.5+.5*Math.cos(ht*Math.PI*2/.95);col=k>.5?BLUE:BLUE2;if(ht>p.hint.dur-.3&&k<.5)col=BLUE}
+    else{const k=.5+.5*Math.cos(ht*Math.PI*2/.9);col=k>.5?BLUE:GOLD;
+      const r=ht<.7?2.8-2.1*eOut(ht/.7):.7+.18*k;ring={r,a:ht<.7?.35+.6*(ht/.7):.45+.45*k}}
   }
   const a=tr.s0+prog,b=a+tr.len;
   const {pts,dir}=subPath(tr,a-.2,b);
@@ -377,49 +464,55 @@ function drawSnake(ctx,N,p,geo){
   const X=q=>geo.off+q[0]*geo.cell,Y=q=>geo.off+(N-q[1])*geo.cell;
   c.save();
   if(shake){const px=-DY[p.dir]*shake,py=DX[p.dir]*shake;c.translate(px*geo.cell,-py*geo.cell)}
-  c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';c.lineWidth=.28*geo.cell;
+  c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';c.lineWidth=.27*geo.cell;
   c.beginPath();pts.forEach((q,i)=>i?c.lineTo(X(q),Y(q)):c.moveTo(X(q),Y(q)));c.stroke();
   const h=pts[pts.length-1],dx=dir[0],dy=dir[1];
-  const tip=[h[0]+dx*.40,h[1]+dy*.40],base=[h[0]-dx*.09,h[1]-dy*.09],w=.33;
+  const tip=[h[0]+dx*.40,h[1]+dy*.40],base=[h[0]-dx*.09,h[1]-dy*.09],w=.30;
   c.beginPath();c.moveTo(X(tip),Y(tip));
   c.lineTo(X([base[0]-dy*w,base[1]+dx*w]),Y([base[0]-dy*w,base[1]+dx*w]));
   c.lineTo(X([base[0]+dy*w,base[1]-dx*w]),Y([base[0]+dy*w,base[1]-dx*w]));
   c.closePath();c.fill();
+  if(ring){c.globalAlpha=ring.a;c.strokeStyle=GOLD;c.lineWidth=.1*geo.cell;c.beginPath();c.arc(X(h),Y(h),ring.r*geo.cell,0,Math.PI*2);c.stroke()}
   c.restore();
   if(alpha<1){ctx.save();ctx.globalAlpha=Math.max(0,alpha);ctx.drawImage(scratch,0,0);ctx.restore()}
 }
 function drawFace(fi){
-  const F=faces[fi],ctx=F.ctx,fs=G.faces[fi],N=G.N;
-  const scale=TEX/(2+2*MARGIN),geo={cell:2/N*scale,off:MARGIN*scale};
-  ctx.clearRect(0,0,TEX,TEX);
-  let busy=false;
-  const late=[];
-  for(const p of fs.pieces){
-    if(!p.alive&&!p.anim)continue;
-    if(p.anim||p.hint){late.push(p);continue}
-    drawSnake(ctx,N,p,geo);
+  const F=faces[fi],ctx=F.ctx,fs=G.faces[fi],N=G.N,geo=geoOf();
+  if(F.stDirty){
+    const s=F.sctx;s.clearRect(0,0,TEX,TEX);
+    for(const p of fs.pieces)if(p.alive&&!p.anim&&!p.hint)drawSnake(s,N,p,geo);
+    F.stDirty=false;
   }
-  for(const p of late){drawSnake(ctx,N,p,geo);if(p.anim||p.hint)busy=true}
+  ctx.clearRect(0,0,TEX,TEX);ctx.drawImage(F.st,0,0);
+  let busy=false,exiting=false;
+  for(const p of fs.pieces){
+    if(!p.anim&&!p.hint)continue;
+    if(p.anim&&p.anim.type==='exit')exiting=true;
+    drawSnake(ctx,N,p,geo);
+    if(p.anim||p.hint)busy=true;
+    else if(p.alive){F.stDirty=true;busy=true}
+  }
   fs.rings=fs.rings.filter(r=>now-r.t0<.75);
   for(const r of fs.rings){
     const t=(now-r.t0)/.75,x=geo.off+((r.cell%N)+.5)*geo.cell,y=geo.off+(N-((r.cell/N|0)+.5))*geo.cell;
-    ctx.save();ctx.globalAlpha=(1-t)*.9;ctx.strokeStyle=RED;ctx.lineWidth=.07*geo.cell;
-    ctx.beginPath();ctx.arc(x,y,(.3+.22*eOut(t))*geo.cell,0,Math.PI*2);ctx.stroke();
+    ctx.save();ctx.globalAlpha=(1-t)*.9;ctx.strokeStyle=RED;ctx.lineWidth=.08*geo.cell;
+    ctx.beginPath();ctx.arc(x,y,(.32+.24*eOut(t))*geo.cell,0,Math.PI*2);ctx.stroke();
     ctx.globalAlpha=(1-t)*.16;ctx.fillStyle=RED;ctx.fill();ctx.restore();busy=true;
   }
-  // soft dissolve beyond the face edge (where exiting snakes glide off)
-  const o=geo.off,e=TEX-o;ctx.save();ctx.globalCompositeOperation='destination-out';
-  const band=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.85,'rgba(0,0,0,1)');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh)};
-  band(o,0,0,0,0,0,o,TEX);band(e,0,TEX,0,e,0,TEX-e,TEX);band(0,o,0,0,0,0,TEX,o);band(0,e,0,TEX,0,e,TEX,TEX-e);
-  ctx.restore();
+  if(exiting){ // snakes dissolve as they glide past the face edge
+    const o=geo.off,e=TEX-o;ctx.save();ctx.globalCompositeOperation='destination-out';
+    const band=(x0,y0,x1,y1,rx,ry,rw,rh)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.85,'rgba(0,0,0,1)');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh)};
+    band(o,0,0,0,0,0,o,TEX);band(e,0,TEX,0,e,0,TEX-e,TEX);band(0,o,0,0,0,0,TEX,o);band(0,e,0,TEX,0,e,TEX,TEX-e);
+    ctx.restore();
+  }
   F.tex.needsUpdate=true;
-  F.active=busy;
+  F.active=busy||F.stDirty;
 }
 
 // ---------- logic ----------
-function facingOf(fi){
-  const nW=faces[fi].n.clone().applyQuaternion(cube.quaternion);
-  const toCam=camera.position.clone().sub(nW).normalize();
+function facingOf(fi,q=cube.quaternion){
+  const nW=faces[fi].n.clone().applyQuaternion(q);
+  const toCam=camera.position.clone().sub(cube.position).sub(nW).normalize();
   return nW.dot(toCam);
 }
 function tryMove(fi,i){
@@ -432,7 +525,7 @@ function tryMove(fi,i){
     for(const c of p.cells)fs.grid[c]=-1;
     p.alive=false;
     G.combo=(now-G.lastMove<2.6)?G.combo+1:0;G.lastMove=now;
-    p.anim={type:'exit',t0:now,dur:Math.min(1.05,Math.max(.55,.4+.05*p.track.exitP))};
+    p.anim={type:'exit',t0:now,dur:Math.min(1.05,Math.max(.55,.4+.04*p.track.exitP))};
     Snd.whoosh(G.combo);
     fs.left--;G.left--;
     tipOff();
@@ -445,10 +538,10 @@ function tryMove(fi,i){
     setTimeout(()=>Snd.knock(),40);
     if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
   }
-  faces[fi].active=true;updateHUD();
+  faces[fi].stDirty=true;faces[fi].active=true;updateHUD();
 }
 function starsNow(){
-  const t1=Math.max(2,Math.round(G.total*.035)),pen=G.mistakes+G.hints;
+  const t1=Math.max(2,Math.round(G.total*.03)),pen=G.mistakes+G.hints;
   return pen<=t1?3:pen<=t1*3?2:1;
 }
 function hint(){
@@ -456,21 +549,27 @@ function hint(){
   Snd.init();
   let best=null;
   G.faces.forEach((fs,fi)=>{
-    const cands=fs.pieces.map((p,i)=>i).filter(i=>fs.pieces[i].alive&&rayBlocked(G.N,fs.grid,fs.pieces[i])===-1);
+    const cands=fs.pieces.map((p,i)=>i).filter(i=>fs.pieces[i].alive&&!fs.pieces[i].anim&&rayBlocked(G.N,fs.grid,fs.pieces[i])===-1);
     if(!cands.length)return;
     const f=facingOf(fi);
     if(!best||f>best.f)best={fi,f,i:cands[(Math.random()*cands.length)|0]};
   });
   if(!best)return;
+  let q1=cube.quaternion.clone();
   if(best.f<.6){
     const nW=faces[best.fi].n.clone().applyQuaternion(cube.quaternion);
     const T=new THREE.Vector3(.2,.26,1).normalize();
-    const qd=new THREE.Quaternion().setFromUnitVectors(nW,T);
-    rotAnim={q0:cube.quaternion.clone(),q1:qd.multiply(cube.quaternion.clone()),t0:now,dur:.85};angVel=0;
+    q1=new THREE.Quaternion().setFromUnitVectors(nW,T).multiply(cube.quaternion.clone());
+    rotAnim={q0:cube.quaternion.clone(),q1,t0:now,dur:.85};angVel=0;
   }
-  const p=G.faces[best.fi].pieces[best.i];
-  p.hint={t0:now,dur:2.8};
-  G.hints++;faces[best.fi].active=true;
+  const p=G.faces[best.fi].pieces[best.i],F=faces[best.fi],N=G.N,h=p.cells[p.cells.length-1];
+  if(zoomT>1.15){ // keep the hinted arrowhead in view when zoomed in
+    const hu=((h%N)+.5)/N*2-1,hv=(((h/N)|0)+.5)/N*2-1;
+    const w=F.n.clone().add(F.u.clone().multiplyScalar(hu)).add(F.v.clone().multiplyScalar(hv)).applyQuaternion(q1);
+    panT.set(-w.x,-w.y);clampPan();
+  }
+  p.hint={t0:now,dur:3.2};
+  G.hints++;F.stDirty=true;F.active=true;
   Snd.tick();updateHUD();
 }
 
@@ -479,6 +578,7 @@ const $=id=>document.getElementById(id);
 const starHTML=n=>[0,1,2].map(i=>`<i class="${i<n?'':'off'}"></i>`).join('');
 function updateHUD(){
   $('lvLbl').textContent='Level '+G.L;
+  const b=$('badge');b.textContent=TIERS[G.tier].name;b.style.setProperty('--bc',TIER_COL[G.tier]);
   $('left').textContent=G.left;
   $('hudStars').innerHTML=starHTML(starsNow());
 }
@@ -489,40 +589,51 @@ function hideOv(id){$(id).classList.remove('on')}
 const WIN_LINES=['Beautifully done.','Calm and clear.','Every path found.','Smooth as glass.','Quietly brilliant.'];
 function showWin(){
   const s=starsNow(),L=G.L;
-  save.stars[L]=Math.max(save.stars[L]||0,s);
-  save.unlocked=Math.max(save.unlocked,Math.min(LEVEL_COUNT,L+1));persist();
+  save.stars[L]=Math.max(save.stars[L]||0,s);persist();
   $('winT').textContent=`Level ${L} cleared`;
   $('winStars').innerHTML=starHTML(s);
-  $('winP').textContent=L>=LEVEL_COUNT?'You finished every level. Sweet dreams.':WIN_LINES[L%WIN_LINES.length];
+  $('winP').textContent=L>=LEVEL_COUNT?'You finished every level. Sweet dreams.':`${G.total} arrows untangled. ${WIN_LINES[L%WIN_LINES.length]}`;
   $('nextBtn').style.display=L>=LEVEL_COUNT?'none':'';
   showOv('win');
   angVel=.35;velAxis.set(0,1,0);
 }
-function openSelect(){
-  const g=$('lvGrid');
-  g.innerHTML=Array.from({length:LEVEL_COUNT},(_,i)=>{const L=i+1,lock=L>save.unlocked,n=levelSize(L),s=save.stars[L]||0;
-    return `<button data-l="${L}" class="${G&&G.L===L?'cur':''}" ${lock?'disabled':''}>${L}<small>${n}×${n}</small><span class="stars">${starHTML(s)}</span></button>`}).join('');
-  showOv('sel');
-  const cur=g.querySelector('.cur');if(cur)cur.scrollIntoView({block:'center'});
+let selTier=0;
+function renderSel(){
+  $('tabs').innerHTML=TIERS.map((t,i)=>`<button data-t="${i}" class="${i===selTier?'on':''}">${t.name}<small>${t.label} · ${t.from}–${t.to}</small></button>`).join('');
+  const T=TIERS[selTier],out=[];
+  for(let L=T.from;L<=T.to;L++){const n=levelSize(L),s=save.stars[L]||0;
+    out.push(`<button data-l="${L}" class="${G&&G.L===L?'cur':''}">${L}<small>${n}×${n}</small><span class="stars">${starHTML(s)}</span></button>`)}
+  $('lvGrid').innerHTML=out.join('');
 }
-$('lvGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.disabled)return;Snd.init();Snd.tick();hideOv('sel');startLevel(+b.dataset.l)});
+function openSelect(){
+  selTier=G?G.tier:0;renderSel();showOv('sel');
+  const cur=$('lvGrid').querySelector('.cur');if(cur)cur.scrollIntoView({block:'center'});
+  const tb=$('tabs').querySelector('.on');if(tb)tb.scrollIntoView({inline:'center',block:'nearest'});
+}
+function goLevel(L){Snd.init();Snd.tick();hideOv('sel');setTimeout(()=>startLevel(L),30)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;selTier=+b.dataset.t;renderSel();$('lvGrid').scrollTop=0});
+$('lvGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)goLevel(+b.dataset.l)});
+$('jump').addEventListener('submit',e=>{e.preventDefault();const v=parseInt($('jumpIn').value,10);if(v>=1&&v<=LEVEL_COUNT){$('jumpIn').value='';$('jumpIn').blur();goLevel(v)}});
 $('lvBtn').onclick=()=>{Snd.init();openSelect()};
 $('selClose').onclick=()=>hideOv('sel');
 $('sel').addEventListener('click',e=>{if(e.target.id==='sel')hideOv('sel')});
-$('thBtn').onclick=()=>{save.night=!save.night;persist();applyTheme()};
+$('thBtn').onclick=()=>{save.night=!save.night;save.override={night:save.night,t:Date.now()};persist();applyTheme()};
 $('sdBtn').onclick=()=>{Snd.init();save.sound=!save.sound;persist();applySound();Snd.tick()};
 $('hintBtn').onclick=hint;
-$('rsBtn').onclick=()=>{Snd.init();Snd.tick();startLevel(G.L)};
+$('rsBtn').onclick=()=>{Snd.init();Snd.tick();startLevel(G.L,{keepView:true})};
 $('nextBtn').onclick=()=>{Snd.tick();startLevel(G.L+1)};
 $('replayBtn').onclick=()=>{Snd.tick();startLevel(G.L)};
 
-// ---------- camera fit ----------
-let baseDist=8,zoom=1;
+// ---------- camera fit, zoom & pan ----------
+let baseDist=8,zoom=1,zoomT=1;const pan=new THREE.Vector2(),panT=new THREE.Vector2();
+const ZMIN=.75,ZMAX=4.2;
+function clampPan(){const lim=zoomT<=1.02?0:Math.min(1.7,(zoomT-1)*1.7);panT.x=Math.max(-lim,Math.min(lim,panT.x));panT.y=Math.max(-lim,Math.min(lim,panT.y))}
+function setZoom(z){zoomT=Math.max(ZMIN,Math.min(ZMAX,z));clampPan()}
 function fit(){
   const w=innerWidth,h=innerHeight;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
   const corners=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])corners.push(new THREE.Vector3(x,y,z).applyQuaternion(INIT_Q));
-  const tx=w<h?.86:.62,ty=w<h?.6:.7;
+  const tx=w<h?.95:.62,ty=w<h?.6:.72;
   let d=8;
   for(let k=0;k<6;k++){
     camera.position.set(0,0,d);camera.updateMatrixWorld();
@@ -532,38 +643,49 @@ function fit(){
   baseDist=d;
 }
 addEventListener('resize',fit);
+const wpp=()=>2*(baseDist/zoom)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/innerHeight;
+$('zIn').onclick=()=>setZoom(zoomT*1.5);
+$('zOut').onclick=()=>setZoom(zoomT/1.5);
+$('zFit').onclick=()=>{zoomT=1;panT.set(0,0);rotAnim={q0:cube.quaternion.clone(),q1:INIT_Q.clone(),t0:now,dur:.7};angVel=0};
 
-// ---------- input: arcball, inertia, pinch, tap ----------
-const ptrs=new Map();let dragging=false,down=null,pinch0=0,zoom0=1;
+// ---------- input: arcball, inertia, pinch-zoom + pan, tap, double-tap ----------
+const ptrs=new Map();let dragging=false,down=null,pinch0=0,zoom0=1,mid0=null;
 let angVel=0;const velAxis=new THREE.Vector3(0,1,0);let lastMoveT=0;let rotAnim=null,intro=-9;
+let lastEmpty=null;
 const qd=new THREE.Quaternion(),ax=new THREE.Vector3();
 function rotateBy(dx,dy,dt){
-  const s=Math.min(innerWidth,innerHeight),ang=Math.hypot(dx,dy)/s*3.1;
+  const s=Math.min(innerWidth,innerHeight),ang=Math.hypot(dx,dy)/s*3.1/Math.sqrt(zoom);
   if(ang<1e-6)return;
   ax.set(dy,dx,0).normalize();qd.setFromAxisAngle(ax,ang);cube.quaternion.premultiply(qd);
   const v=ang/Math.max(dt,.008);
   angVel=angVel*.4+v*.6;velAxis.copy(ax);
 }
-const pd=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+const pv=()=>[...ptrs.values()];
+const pd=()=>{const [a,b]=pv();return Math.hypot(a.x-b.x,a.y-b.y)};
+const pm=()=>{const [a,b]=pv();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
 cvs.addEventListener('pointerdown',e=>{
   Snd.init();
   try{cvs.setPointerCapture(e.pointerId)}catch(_){}
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()});
   if(ptrs.size===1){down={x:e.clientX,y:e.clientY,t:performance.now()};dragging=false;angVel=0;rotAnim=null}
-  else if(ptrs.size===2){dragging=true;pinch0=pd();zoom0=zoom}
+  else if(ptrs.size===2){dragging=true;pinch0=pd();zoom0=zoomT;mid0=pm();angVel=0}
 });
 cvs.addEventListener('pointermove',e=>{
   const pr=ptrs.get(e.pointerId);if(!pr)return;
   const t=performance.now(),dx=e.clientX-pr.x,dy=e.clientY-pr.y,dt=(t-pr.t)/1000;
   pr.x=e.clientX;pr.y=e.clientY;pr.t=t;
-  if(ptrs.size>=2){if(pinch0>0)zoom=Math.min(1.9,Math.max(.7,zoom0*pd()/pinch0));return}
+  if(ptrs.size>=2){
+    if(pinch0>0){zoomT=zoom=Math.max(ZMIN,Math.min(ZMAX,zoom0*pd()/pinch0));
+      const m=pm(),k=wpp();panT.x+=(m.x-mid0.x)*k;panT.y-=(m.y-mid0.y)*k;mid0=m;clampPan();pan.copy(panT)}
+    return;
+  }
   if(!dragging&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>=8){dragging=true;tipOff()}
   if(dragging){rotateBy(dx,dy,dt);lastMoveT=t}
 });
 function endPtr(e){
   if(!ptrs.has(e.pointerId))return;
   ptrs.delete(e.pointerId);
-  if(ptrs.size===1){const r=[...ptrs.values()][0];r.t=performance.now();pinch0=0}
+  if(ptrs.size===1){const r=pv()[0];r.t=performance.now();pinch0=0}
   if(ptrs.size===0){
     if(e.type==='pointerup'&&!dragging&&down&&performance.now()-down.t<700)tap(e.clientX,e.clientY);
     if(performance.now()-lastMoveT>90)angVel=0;
@@ -572,22 +694,36 @@ function endPtr(e){
   }
 }
 cvs.addEventListener('pointerup',endPtr);cvs.addEventListener('pointercancel',endPtr);
-cvs.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.min(1.9,Math.max(.7,zoom*Math.exp(-e.deltaY*.0012)))},{passive:false});
+cvs.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoomT*Math.exp(-e.deltaY*.0015))},{passive:false});
+cvs.addEventListener('dblclick',e=>e.preventDefault());
 addEventListener('gesturestart',e=>e.preventDefault());
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function emptyTap(x,y){
+  const t=performance.now();
+  if(lastEmpty&&t-lastEmpty.t<340&&Math.hypot(x-lastEmpty.x,y-lastEmpty.y)<40){
+    lastEmpty=null;
+    if(zoomT>1.3){zoomT=1;panT.set(0,0)}
+    else{const P=new THREE.Vector3();ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,0,1),0),P);
+      zoomT=2.2;if(P){panT.set(pan.x-P.x,pan.y-P.y)}clampPan()}
+    return;
+  }
+  lastEmpty={t,x,y};
+}
 function tap(x,y){
-  if(!G||G.won)return;
+  if(!G)return;
   ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
-  const hit=ray.intersectObject(pickBox,false)[0];if(!hit)return;
+  const hit=ray.intersectObject(pickBox,false)[0];
+  if(!hit||G.won){emptyTap(x,y);return}
   const lp=cube.worldToLocal(hit.point.clone());
   const a=[Math.abs(lp.x),Math.abs(lp.y),Math.abs(lp.z)],m=a.indexOf(Math.max(...a));
   const fi=m===0?(lp.x>0?0:1):m===1?(lp.y>0?2:3):(lp.z>0?4:5);
-  const F=faces[fi],N=G.N;
+  const F=faces[fi],N=G.N,fs=G.faces[fi];
   const gx=(Math.max(-1,Math.min(1,lp.dot(F.u)))+1)/2*N,gy=(Math.max(-1,Math.min(1,lp.dot(F.v)))+1)/2*N;
-  const fs=G.faces[fi];let bi=-1,bd=1e9;
-  fs.pieces.forEach((p,i)=>{if(!p.alive)return;
-    p.cells.forEach((c,k)=>{let d=Math.hypot((c%N)+.5-gx,((c/N)|0)+.5-gy);if(k===p.cells.length-1)d-=.08;if(d<bd){bd=d;bi=i}})});
-  if(bi>=0&&bd<.95)tryMove(fi,bi);
+  const cx=Math.min(N-1,Math.floor(gx)),cy=Math.min(N-1,Math.floor(gy)),j=fs.grid[cy*N+cx];
+  if(j>=0){lastEmpty=null;tryMove(fi,j);return}
+  let bi=-1,bd=1e9;
+  fs.pieces.forEach((p,i)=>{if(!p.alive)return;for(const c of p.cells){const d=Math.hypot((c%N)+.5-gx,((c/N)|0)+.5-gy);if(d<bd){bd=d;bi=i}}});
+  if(bi>=0&&bd<.95){lastEmpty=null;tryMove(fi,bi)}else emptyTap(x,y);
 }
 
 // ---------- loop ----------
@@ -597,7 +733,9 @@ function frame(tms){
   const dt=Math.min(.05,(tms-last)/1000);last=tms;now=tms/1000;
   if(rotAnim){const t=Math.min(1,(now-rotAnim.t0)/rotAnim.dur);cube.quaternion.slerpQuaternions(rotAnim.q0,rotAnim.q1,ease(t));if(t>=1)rotAnim=null}
   else if(!dragging&&angVel>.01){qd.setFromAxisAngle(velAxis,angVel*dt);cube.quaternion.premultiply(qd);angVel*=Math.exp(-dt*(G&&G.won?.15:3.4))}
+  const k=Math.min(1,dt*11);zoom+=(zoomT-zoom)*k;pan.lerp(panT,k);
   const it=Math.min(1,(now-intro)/.6);cube.scale.setScalar(.9+.1*eOut(it));
+  cube.position.set(pan.x,pan.y,0);
   camera.position.set(0,0,baseDist/zoom);camera.lookAt(0,0,0);camera.updateMatrixWorld();
   faces.forEach((F,i)=>{
     const f=facingOf(i);F.facing=f;
@@ -611,7 +749,7 @@ function frame(tms){
 
 // ---------- boot ----------
 applyTheme();applySound();fit();
-startLevel(Math.min(save.level||1,save.unlocked));
+startLevel(save.level||1);
 requestAnimationFrame(frame);
 }
 </script>
